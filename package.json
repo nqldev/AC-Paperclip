@@ -1,0 +1,13 @@
+{
+  "name": "crewdeck",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Run a team of AI agents from one calm screen.",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
+    "preview": "node scripts/preview.js"
+  }
+}
