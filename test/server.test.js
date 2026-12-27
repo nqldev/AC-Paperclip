@@ -3,10 +3,12 @@ import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { after, test } from 'node:test';
 import { createApp } from '../server/app.js';
+import { openStore } from '../server/store.js';
 
-const dir = mkdtempSync(join(tmpdir(), 'crewdeck-')), fake = join(dir, 'claude');
+const dir = mkdtempSync(join(tmpdir(), 'ac-paperclip-')), fake = join(dir, 'claude');
 writeFileSync(fake, `#!/usr/bin/env node
 let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{
 require('fs').writeFileSync(${JSON.stringify(join(dir, 'seen.json'))},JSON.stringify({args:process.argv.slice(2),prompt:s}));
@@ -51,7 +53,7 @@ test('failed runs still count their cost and end with a question to you', async 
 });
 
 test('runs any command, and stopping kills it', async () => {
-  const { c, a } = await team({ type: 'command', command: 'cat > /dev/null; echo "Result for $CREWDECK_TASK"' });
+  const { c, a } = await team({ type: 'command', command: 'cat > /dev/null; echo "Result for $AC_PAPERCLIP_TASK"' });
   await call('task.create', c, { title: 'x', assigneeId: a });
   assert.match((await until(async () => (await state(c)).decisions[0])).body, /Result for T-1/);
   const mark = join(dir, 'late');
@@ -90,4 +92,14 @@ test('keeps everything after a restart, and refuses a second copy', async () => 
   app = createApp({ dir: join(dir, 'data'), bin: fake, pace: 5, every: 50 });
   await new Promise((r) => app.server.listen(0, '127.0.0.1', r)); base = `http://127.0.0.1:${app.server.address().port}`;
   assert.equal((await state(c)).company.name, 'Acme');
+});
+
+test('data saved under the old name, Crewdeck, still opens', () => {
+  const old = mkdtempSync(join(tmpdir(), 'old-name-'));
+  const db = new DatabaseSync(join(old, 'crewdeck.db'));
+  db.exec("CREATE TABLE records (kind TEXT, id TEXT, company TEXT, json TEXT NOT NULL, PRIMARY KEY (kind, id)) WITHOUT ROWID; INSERT INTO records VALUES ('companies', 'c1', 'c1', '{\"id\":\"c1\",\"name\":\"Kept\"}')");
+  db.close();
+  const store = openStore(old);
+  assert.equal(store.load().companies.c1.name, 'Kept');
+  store.close();
 });

@@ -1,12 +1,12 @@
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
 /** One SQLite file. Each command is saved as one transaction. */
 export function openStore(dir) {
   mkdirSync(dir, { recursive: true, mode: 0o700 });
-  const db = new DatabaseSync(join(dir, 'crewdeck.db'));
-  // Exclusive: a second Crewdeck on the same data must fail, not start everything twice.
+  const db = new DatabaseSync(join(dir, existsSync(join(dir, 'crewdeck.db')) ? 'crewdeck.db' : 'ac-paperclip.db'));
+  // Exclusive: a second AC-Paperclip on the same data must fail, not start everything twice.
   db.exec(`PRAGMA locking_mode = EXCLUSIVE; PRAGMA journal_mode = WAL;
     CREATE TABLE IF NOT EXISTS records (kind TEXT, id TEXT, company TEXT, json TEXT NOT NULL, PRIMARY KEY (kind, id)) WITHOUT ROWID;
     BEGIN IMMEDIATE; COMMIT;`);

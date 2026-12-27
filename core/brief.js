@@ -29,17 +29,17 @@ export function prompt(b) {
   out.push(`Reply with the finished work itself, written for the owner to read. Say plainly what you did, what you checked and what you did not.
 If you need something else to happen, end your reply with one block like the one below and leave out the parts you do not need:
 
-\`\`\`crewdeck
+\`\`\`ac-paperclip
 {"question": "One question only the owner can answer", "options": ["Two to four", "short answers"]${b.team.length ? `, "tasks": [{"title": "A piece of work to hand over", "details": "What done looks like", "who": "Name", "after": [1]}]` : ''}, "hires": [{"name": "Name", "role": "Role", "why": "Why the team needs this", "instructions": "How they should work"}]}
 \`\`\`
 ${b.team.length ? `\nYou can hand tasks to: ${b.team.map((a) => `${a.name} (${a.role})`).join(', ')}. "after" lists the positions of tasks in your list that must finish first. When they are all done, this task comes back to you with their results.` : ''}`);
   return out.join('\n\n');
 }
 
-/** Reads the last crewdeck block. A broken block is reported, never silently dropped. */
+/** Reads the last ac-paperclip block. A broken block is reported, never silently dropped. */
 export function parseReply(raw) {
   const reply = String(raw ?? '').trim();
-  const blocks = [...reply.matchAll(/```crewdeck\s*\n([\s\S]*?)```/g)];
+  const blocks = [...reply.matchAll(/```(?:ac-paperclip|crewdeck)\s*\n([\s\S]*?)```/g)];
   if (!blocks.length) return { summary: reply };
   const m = blocks.at(-1), summary = (reply.slice(0, m.index) + reply.slice(m.index + m[0].length)).trim();
   let j; try { j = JSON.parse(m[1]); } catch { throw new Error('The agent’s hand-over block was not valid JSON.'); }

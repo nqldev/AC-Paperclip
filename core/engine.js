@@ -335,7 +335,7 @@ export class Engine {
   recover() {
     return this.transaction(() => {
       const lost = [...this.db.runs.values()].filter((r) => r.status === 'running');
-      for (const r of lost) { this.stopRuns(r.companyId, (x) => x.id === r.id, 'Crewdeck restarted'); this.log(r.companyId, 'system', 'picked this up again after a restart', { taskId: r.taskId }); }
+      for (const r of lost) { this.stopRuns(r.companyId, (x) => x.id === r.id, 'AC-Paperclip restarted'); this.log(r.companyId, 'system', 'picked this up again after a restart', { taskId: r.taskId }); }
       return lost.length;
     });
   }
@@ -387,12 +387,12 @@ const COMMANDS = {
     const c = e.company(id), agents = e.list('agents', id, (a) => a.status !== 'removed'), name = (i) => agents.find((a) => a.id === i)?.name;
     const people = [], todo = [...agents], done = new Set([null]);
     while (todo.length) { const i = Math.max(0, todo.findIndex((a) => done.has(a.leadId))); const [a] = todo.splice(i, 1); done.add(a.id); people.push({ name: a.name, role: a.role, lead: name(a.leadId), instructions: a.instructions, budget: a.budget }); }
-    return { template: { crewdeck: 1, name: c.name, mission: c.mission, budget: c.budget, people, goals: e.list('goals', id).map(({ title, why }) => ({ title, why })),
+    return { template: { 'ac-paperclip': 1, name: c.name, mission: c.mission, budget: c.budget, people, goals: e.list('goals', id).map(({ title, why }) => ({ title, why })),
       routines: e.list('routines', id).map((r) => ({ title: r.title, details: r.details, who: name(r.agentId), schedule: r.schedule, review: r.review })) } };
   },
   'company.import'(e, _, x) {
     const t = x.template;
-    if (t?.crewdeck !== 1 || !Array.isArray(t.people)) fail('That is not a Crewdeck template.');
+    if ((t?.['ac-paperclip'] ?? t?.crewdeck) !== 1 || !Array.isArray(t.people)) fail('That is not an AC-Paperclip template.');
     const { companyId } = COMMANDS['company.create'](e, null, { name: t.name, mission: t.mission, budget: t.budget, people: t.people.map(({ name, role, lead, instructions, budget }) => ({ name, role, lead, instructions, budget })) });
     for (const g of t.goals || []) COMMANDS['goal.save'](e, companyId, g);
     // Routines arrive switched off, so an import never starts work by itself.

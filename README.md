@@ -1,8 +1,8 @@
-# Crewdeck
+# AC-Paperclip
 
-Run a team of AI agents from one screen. You set goals, they plan and do the work, and Crewdeck brings you only what needs a decision.
+Run a team of AI agents from one screen. You set goals, they plan and do the work, and AC-Paperclip brings you only what needs a decision.
 
-It is a from-scratch take on the ideas in [Paperclip](https://github.com/paperclipai/paperclip), with a simpler interface. It shares no code with Paperclip and is not affiliated with it.
+It is a from-scratch take on the ideas in [Paperclip](https://github.com/paperclipai/paperclip), with a simpler interface. Despite the similar name, it is a separate project: it shares no code with Paperclip and is not affiliated with it.
 
 ## Start
 
@@ -12,7 +12,7 @@ You need Node.js 22.13 or newer. There is nothing to install.
 npm start
 ```
 
-Open http://localhost:4600. Your data is kept in `~/.crewdeck`. Set `PORT` or `CREWDECK_HOME` to change either.
+Open http://localhost:4600. Your data is kept in `~/.ac-paperclip`. Set `PORT` or `AC_PAPERCLIP_HOME` to change either. Data from when the project was called Crewdeck (`~/.crewdeck`) is still used if you have it.
 
 ```bash
 npm test          # rules, server and runners
@@ -21,7 +21,7 @@ npm run preview   # builds the browser-only demo into ./preview
 
 ## What is different from Paperclip
 
-| Paperclip | Crewdeck |
+| Paperclip | AC-Paperclip |
 | --- | --- |
 | Inbox, approvals, budget alerts and blocked tasks are separate | **Today** is one list of everything waiting for you, with the evidence and the answer buttons together |
 | Agents are rows and settings pages | Every agent has a face that shows if they are working, waiting for you, free or paused |
@@ -38,7 +38,7 @@ Shortcuts: `N` new task, `Ctrl K` or `/` find anything, `1` to `6` pages.
 - **Any command**: gets the task on stdin. What it prints is the result. It runs with your user's full permissions.
 - **Web address**: gets a JSON `POST` with a `prompt`, and answers within four and a half minutes with text or JSON such as `{"summary": "...", "cost": 0.1}`.
 
-To ask a question, hand over tasks or suggest a teammate, an agent ends its reply with a `crewdeck` block. The format is in `core/brief.js` and is included in every prompt.
+To ask a question, hand over tasks or suggest a teammate, an agent ends its reply with an `ac-paperclip` block. The format is in `core/brief.js` and is included in every prompt.
 
 ## Rules it keeps
 

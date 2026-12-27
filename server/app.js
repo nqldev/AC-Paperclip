@@ -33,7 +33,7 @@ export function createApp({ dir, bin = 'claude', pace, every = 5000 }) {
     try {
       for (const [id, stop] of active) if (!engine.live(id)) { active.delete(id); stop(); }
       for (const run of engine.tick()) active.set(run.id, start(engine, run.id, { dir, bin, pace }));
-    } catch (e) { console.error('Crewdeck could not start work:', e); } finally { kicking = false; }
+    } catch (e) { console.error('AC-Paperclip could not start work:', e); } finally { kicking = false; }
     if (again) { again = false; setImmediate(kick); }
   }
   let closed = false;
@@ -51,7 +51,7 @@ export function createApp({ dir, bin = 'claude', pace, every = 5000 }) {
     try {
       // Agents can run programs on this computer, so other websites must never reach this API.
       const host = (req.headers.host || '').replace(/:\d+$/, '');
-      if (!LOCAL.has(host)) return json(res, 403, { error: 'Open Crewdeck at localhost.' });
+      if (!LOCAL.has(host)) return json(res, 403, { error: 'Open AC-Paperclip at localhost.' });
       if (req.headers.origin && req.headers.origin !== `http://${req.headers.host}`) return json(res, 403, { error: 'Requests from other sites are refused.' });
       const url = new URL(req.url, 'http://localhost');
       if (url.pathname.startsWith('/api/')) {
@@ -84,7 +84,7 @@ export function createApp({ dir, bin = 'claude', pace, every = 5000 }) {
       if (e.code === 'ENOENT') return json(res, 404, { error: 'Not found.' });
       const known = Number.isInteger(e.code);
       if (!known) console.error(e);
-      if (!res.headersSent) json(res, known ? e.code : 500, { error: known ? e.message : 'Something went wrong in Crewdeck. Nothing was changed.' });
+      if (!res.headersSent) json(res, known ? e.code : 500, { error: known ? e.message : 'Something went wrong in AC-Paperclip. Nothing was changed.' });
     }
   });
   return {

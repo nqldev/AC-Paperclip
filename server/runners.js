@@ -84,7 +84,7 @@ function command(engine, id, b, { dir }) {
   let out = '';
   return program(b.agent.runner.command, [], {
     shell: true, cwd: folderFor(b, dir), input: prompt(b),
-    env: { CREWDECK_TASK: b.task.key, CREWDECK_TITLE: b.task.title, CREWDECK_AGENT: b.agent.name },
+    env: { AC_PAPERCLIP_TASK: b.task.key, AC_PAPERCLIP_TITLE: b.task.title, AC_PAPERCLIP_AGENT: b.agent.name },
     onLine(l) { if (out.length < 200000) out += `${l}\n`; },
     onErr(l) { if (l.trim()) engine.step(id, { say: l.trim() }); },
     onEnd(code, err) {

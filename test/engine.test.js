@@ -167,9 +167,9 @@ test('templates leave out commands and folders, and import switched off', () => 
 });
 
 test('replies are read strictly', () => {
-  assert.deepEqual(parseReply('Hi\n```crewdeck\n{"question":"Q"}\n```').question, 'Q');
+  assert.deepEqual(parseReply('Hi\n```ac-paperclip\n{"question":"Q"}\n```').question, 'Q');
   assert.equal(parseReply('Just text').summary, 'Just text');
-  assert.throws(() => parseReply('```crewdeck\n{oops\n```'));
+  assert.throws(() => parseReply('```ac-paperclip\n{oops\n```'));
 });
 
 test('the sample company loads and keeps working', () => {

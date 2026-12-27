@@ -112,9 +112,9 @@ function Spending({ s, act, ui }) {
 function History({ s, ui }) {
   const [who, setWho] = useState(''), rows = s.events.filter((e) => !who || e.who === who), groups = [];
   for (const e of rows) { const d = new Date(e.at).toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' }); if (groups.at(-1)?.[0] !== d) groups.push([d, []]); groups.at(-1)[1].push(e); }
-  return html`<${Head} title="History"><div class="filters"><label class="sr" for="h-who">Who</label><${Pick} id="h-who" value=${who} onChange=${setWho} options=${[['', 'Everyone'], ...s.agents.map((a) => [a.id, a.name]), ['you', 'You'], ['system', 'Crewdeck']]}/></div><//>
+  return html`<${Head} title="History"><div class="filters"><label class="sr" for="h-who">Who</label><${Pick} id="h-who" value=${who} onChange=${setWho} options=${[['', 'Everyone'], ...s.agents.map((a) => [a.id, a.name]), ['you', 'You'], ['system', 'AC-Paperclip']]}/></div><//>
     <main class="narrow">${!rows.length && html`<p class="soft">Nothing here yet.</p>`}${groups.map(([d, es]) => html`<section key=${d}><h2>${d}</h2><ul class="log">${es.map((e) => { const t = e.taskId && s.tasks.find((x) => x.id === e.taskId);
-      return html`<li key=${e.id}><time>${clock(e.at)}</time>${e.who === 'system' ? html`<span class="who"><img src="icon.svg" alt="" width="28" height="28"/></span>` : html`<${Who} s=${s} id=${e.who} size=${28} name=${false}/>`}<p><b>${e.who === 'you' ? 'You' : e.who === 'system' ? 'Crewdeck' : s.agents.find((a) => a.id === e.who)?.name}</b> ${e.what}${t && html`${' '}<button class="link" onClick=${() => ui.task(t.id)}>${t.key} ${t.title}</button>`}</p></li>`; })}</ul></section>`)}</main>`;
+      return html`<li key=${e.id}><time>${clock(e.at)}</time>${e.who === 'system' ? html`<span class="who"><img src="icon.svg" alt="" width="28" height="28"/></span>` : html`<${Who} s=${s} id=${e.who} size=${28} name=${false}/>`}<p><b>${e.who === 'you' ? 'You' : e.who === 'system' ? 'AC-Paperclip' : s.agents.find((a) => a.id === e.who)?.name}</b> ${e.what}${t && html`${' '}<button class="link" onClick=${() => ui.task(t.id)}>${t.key} ${t.title}</button>`}</p></li>`; })}</ul></section>`)}</main>`;
 }
 
 const Head = ({ title, children }) => html`<div class="hero small"><div class="top"><h1>${title}</h1>${children}</div></div>`;
@@ -159,13 +159,13 @@ function App({ api }) {
   const at = PAGES.some((p) => p[0] === page) ? page : 'today', Page = { today: Today, work: Work, team: Team, routines: Routines, spending: Spending, history: History }[at];
   useEffect(() => { const a = document.querySelector('nav [aria-current]'); if (a) a.parentElement.scrollLeft = a.offsetLeft - a.parentElement.clientWidth / 2 + a.offsetWidth / 2; }, [at, !!s]);
   const n = s?.company ? openAsks(s).length : 0;
-  useEffect(() => { if (s?.company) document.title = api.demo ? 'Crewdeck' : `${n ? `(${n}) ` : ''}${s.company.name}`; }, [n, s?.company?.name]);
+  useEffect(() => { if (s?.company) document.title = api.demo ? 'AC-Paperclip' : `${n ? `(${n}) ` : ''}${s.company.name}`; }, [n, s?.company?.name]);
   const toasts = html`<div class="toasts" role="status">${toast && html`<p class=${toast.bad ? 'bad' : ''}>${toast.text}${toast.undo && html`<button onClick=${() => { const u = toast.undo; setToast(null); u(); }}>Undo</button>`}<button aria-label="Dismiss" onClick=${() => setToast(null)}><${Icon} i="close"/></button></p>`}</div>`;
   const note = html`${lost && html`<p class="lost" role="alert">Not connected. Trying again. What you see may be out of date.</p>`}${!panel && toasts}`;
-  if (!s) return html`<p class="boot">Opening Crewdeck…</p>${note}`;
+  if (!s) return html`<p class="boot">Opening AC-Paperclip…</p>${note}`;
   if (!s.company || fresh) return html`<${Welcome} api=${api} act=${act} done=${switchTo} cancel=${s.company && (() => setFresh(false))}/>${note}`;
   const close = () => setPanel(null), P = panel || {}, stopped = s.company.status === 'paused';
-  return html`<${Messages.Provider} value=${panel ? toasts : null}><header class="bar"><a class="logo" href="#today"><img src="icon.svg" alt="" width="32" height="32"/><span>Crewdeck</span></a>
+  return html`<${Messages.Provider} value=${panel ? toasts : null}><header class="bar"><a class="logo" href="#today"><img src="icon.svg" alt="" width="32" height="32"/><span>AC-Paperclip</span></a>
       <label class="sr" for="company">Company</label><select id="company" value=${s.company.id} onChange=${(e) => { if (e.target.value === '+') { e.target.value = s.company.id; setFresh(true); } else switchTo(e.target.value); }}>${s.companies.map((c) => html`<option key=${c.id} value=${c.id} selected=${c.id === s.company.id}>${c.name}${c.waiting && c.id !== s.company.id ? ` (${c.waiting})` : ''}</option>`)}<option value="+">New company…</option></select>
       <nav aria-label="Pages">${PAGES.map(([id, l]) => html`<a key=${id} href=${`#${id}`} aria-current=${id === at ? 'page' : null}>${l}${id === 'today' && n > 0 && html`<i>${n}</i>`}</a>`)}</nav>
       <div class="tools"><button class="round" aria-label="Find anything" title="Find anything (Ctrl K)" onClick=${ui.find}><${Icon} i="search"/></button><button class="round" aria-label=${stopped ? 'Start everyone' : 'Pause everyone'} title=${stopped ? 'Start everyone' : 'Pause everyone'} onClick=${ui.toggle}><${Icon} i=${stopped ? 'play' : 'pause'}/></button><button class="round" aria-label="Company settings" title="Company settings" onClick=${ui.settings}><${Icon} i="gear"/></button><button class="light" title="New task (N)" onClick=${() => ui.compose()}><${Icon} i="plus"/><span>New task</span></button></div></header>

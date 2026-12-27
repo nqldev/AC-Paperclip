@@ -14,7 +14,7 @@ export const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}
 export const byKey = (a, b) => b.key.localeCompare(a.key, 'en', { numeric: true });
 export const names = (l) => (l.length < 2 ? l.join('') : l.length > 3 ? `${l.slice(0, 2).join(', ')} and ${l.length - 2} others` : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`);
 
-const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(`crewdeck:${k}`)); } catch { return null; } }, set: (k, v) => { try { v === null ? localStorage.removeItem(`crewdeck:${k}`) : localStorage.setItem(`crewdeck:${k}`, JSON.stringify(v)); } catch {} } };
+const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(`ac-paperclip:${k}`)); } catch { return null; } }, set: (k, v) => { try { v === null ? localStorage.removeItem(`ac-paperclip:${k}`) : localStorage.setItem(`ac-paperclip:${k}`, JSON.stringify(v)); } catch {} } };
 export { store };
 /** Unsent text survives a reload. */
 export function useDraft(key, start = '') {

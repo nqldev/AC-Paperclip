@@ -1,7 +1,9 @@
-// The same screens talk to the Crewdeck server, or to an in-browser engine in the demo.
+// The same screens talk to the AC-Paperclip server, or to an in-browser engine in the demo.
+// Move what this browser saved under the project's old name.
+try { for (const k of Object.keys(localStorage)) if (/^crewdeck[:-]/.test(k)) { const to = k.replace('crewdeck', 'ac-paperclip'); if (localStorage.getItem(to) === null) localStorage.setItem(to, localStorage.getItem(k)); localStorage.removeItem(k); } } catch {}
 const post = async (path, body) => {
-  let r; try { r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); } catch { throw new Error('Crewdeck is not answering. Is it still running?'); }
-  const j = await r.json().catch(() => ({ error: 'Crewdeck gave an answer that could not be read.' }));
+  let r; try { r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); } catch { throw new Error('AC-Paperclip is not answering. Is it still running?'); }
+  const j = await r.json().catch(() => ({ error: 'AC-Paperclip gave an answer that could not be read.' }));
   if (!r.ok) throw new Error(j.error);
   return j;
 };
@@ -17,7 +19,7 @@ const remote = () => ({
 
 async function local() {
   const [{ Engine, KINDS }, { sample }, { practice }] = await Promise.all([import('./core/engine.js'), import('./core/sample.js'), import('./core/host.js')]);
-  const KEY = 'crewdeck-demo-1';
+  const KEY = 'ac-paperclip-demo-1';
   let saved; try { saved = JSON.parse(localStorage.getItem(KEY)); } catch {}
   let listeners = [], timer, saving, off = false;
   const engine = new Engine({
@@ -42,4 +44,4 @@ async function local() {
   };
 }
 
-export const connect = () => (document.querySelector('meta[name="crewdeck-demo"]') ? local() : Promise.resolve(remote()));
+export const connect = () => (document.querySelector('meta[name="ac-paperclip-demo"]') ? local() : Promise.resolve(remote()));
