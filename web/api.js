@@ -1,6 +1,4 @@
 // The same screens talk to the AC-Paperclip server, or to an in-browser engine in the demo.
-// Move what this browser saved under the project's old name.
-try { for (const k of Object.keys(localStorage)) if (/^crewdeck[:-]/.test(k)) { const to = k.replace('crewdeck', 'ac-paperclip'); if (localStorage.getItem(to) === null) localStorage.setItem(to, localStorage.getItem(k)); localStorage.removeItem(k); } } catch {}
 const post = async (path, body) => {
   let r; try { r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); } catch { throw new Error('AC-Paperclip is not answering. Is it still running?'); }
   const j = await r.json().catch(() => ({ error: 'AC-Paperclip gave an answer that could not be read.' }));

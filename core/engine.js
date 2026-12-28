@@ -392,7 +392,7 @@ const COMMANDS = {
   },
   'company.import'(e, _, x) {
     const t = x.template;
-    if ((t?.['ac-paperclip'] ?? t?.crewdeck) !== 1 || !Array.isArray(t.people)) fail('That is not an AC-Paperclip template.');
+    if (t?.['ac-paperclip'] !== 1 || !Array.isArray(t.people)) fail('That is not an AC-Paperclip template.');
     const { companyId } = COMMANDS['company.create'](e, null, { name: t.name, mission: t.mission, budget: t.budget, people: t.people.map(({ name, role, lead, instructions, budget }) => ({ name, role, lead, instructions, budget })) });
     for (const g of t.goals || []) COMMANDS['goal.save'](e, companyId, g);
     // Routines arrive switched off, so an import never starts work by itself.

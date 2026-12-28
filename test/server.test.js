@@ -3,10 +3,8 @@ import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 import { after, test } from 'node:test';
 import { createApp } from '../server/app.js';
-import { openStore } from '../server/store.js';
 
 const dir = mkdtempSync(join(tmpdir(), 'ac-paperclip-')), fake = join(dir, 'claude');
 writeFileSync(fake, `#!/usr/bin/env node
@@ -92,14 +90,4 @@ test('keeps everything after a restart, and refuses a second copy', async () => 
   app = createApp({ dir: join(dir, 'data'), bin: fake, pace: 5, every: 50 });
   await new Promise((r) => app.server.listen(0, '127.0.0.1', r)); base = `http://127.0.0.1:${app.server.address().port}`;
   assert.equal((await state(c)).company.name, 'Acme');
-});
-
-test('data saved under the old name, Crewdeck, still opens', () => {
-  const old = mkdtempSync(join(tmpdir(), 'old-name-'));
-  const db = new DatabaseSync(join(old, 'crewdeck.db'));
-  db.exec("CREATE TABLE records (kind TEXT, id TEXT, company TEXT, json TEXT NOT NULL, PRIMARY KEY (kind, id)) WITHOUT ROWID; INSERT INTO records VALUES ('companies', 'c1', 'c1', '{\"id\":\"c1\",\"name\":\"Kept\"}')");
-  db.close();
-  const store = openStore(old);
-  assert.equal(store.load().companies.c1.name, 'Kept');
-  store.close();
 });

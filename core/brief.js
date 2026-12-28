@@ -39,7 +39,7 @@ ${b.team.length ? `\nYou can hand tasks to: ${b.team.map((a) => `${a.name} (${a.
 /** Reads the last ac-paperclip block. A broken block is reported, never silently dropped. */
 export function parseReply(raw) {
   const reply = String(raw ?? '').trim();
-  const blocks = [...reply.matchAll(/```(?:ac-paperclip|crewdeck)\s*\n([\s\S]*?)```/g)];
+  const blocks = [...reply.matchAll(/```ac-paperclip\s*\n([\s\S]*?)```/g)];
   if (!blocks.length) return { summary: reply };
   const m = blocks.at(-1), summary = (reply.slice(0, m.index) + reply.slice(m.index + m[0].length)).trim();
   let j; try { j = JSON.parse(m[1]); } catch { throw new Error('The agent’s hand-over block was not valid JSON.'); }

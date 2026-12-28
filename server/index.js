@@ -1,13 +1,10 @@
 #!/usr/bin/env node
 import { homedir } from 'node:os';
-import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { createApp } from './app.js';
 
 const port = Number(process.env.PORT) || 4600;
-// The project used to be called Crewdeck. Keep using that folder if it is the only one.
-const now = join(homedir(), '.ac-paperclip'), before = join(homedir(), '.crewdeck');
-const dir = process.env.AC_PAPERCLIP_HOME || (!existsSync(now) && existsSync(before) ? before : now);
+const dir = process.env.AC_PAPERCLIP_HOME || join(homedir(), '.ac-paperclip');
 let app;
 try { app = createApp({ dir }); } catch (e) {
   console.error(/locked|busy/i.test(e.message) ? `AC-Paperclip is already running with the data in ${dir}.` : e);

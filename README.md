@@ -12,7 +12,7 @@ You need Node.js 22.13 or newer. There is nothing to install.
 npm start
 ```
 
-Open http://localhost:4600. Your data is kept in `~/.ac-paperclip`. Set `PORT` or `AC_PAPERCLIP_HOME` to change either. Data from when the project was called Crewdeck (`~/.crewdeck`) is still used if you have it.
+Open http://localhost:4600. Your data is kept in `~/.ac-paperclip`. Set `PORT` or `AC_PAPERCLIP_HOME` to change either.
 
 ```bash
 npm test          # rules, server and runners
